@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Café">
+<meta name="theme-color" content="#c87941">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Café — Molido</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0; padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :root {
+    --bg:       #18100a;
+    --surf:     #261508;
+    --surf2:    #3a2010;
+    --border:   #4a2e18;
+    --accent:   #c87941;
+    --bright:   #e8a055;
+    --text:     #f2e0cc;
+    --muted:    #8a6040;
+    --item-h:   48px;
+    --cont-h:   240px;
+  }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
+    height: 100dvh;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  /* ── Header ──────────────────────────── */
+  .hdr {
+    padding: 20px 24px 12px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .hdr svg {
+    width: 36px; height: 36px;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .hdr h1 {
+    font-size: 1rem; font-weight: 300;
+    letter-spacing: 7px; text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  /* ── Tabs ────────────────────────────── */
+  .tabs {
+    display: flex;
+    margin: 0 24px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .tab-btn {
+    flex: 1; padding: 10px 0;
+    background: none; border: none;
+    color: var(--muted);
+    font-size: 0.7rem; font-weight: 600;
+    letter-spacing: 2.5px; text-transform: uppercase;
+    cursor: pointer; position: relative;
+    transition: color 0.2s;
+  }
+  .tab-btn.on { color: var(--accent); }
+  .tab-btn.on::after {
+    content: '';
+    position: absolute; bottom: -1px;
+    left: 20%; right: 20%;
+    height: 2px; background: var(--accent);
+    border-radius: 1px;
+  }
+  .tab-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+
+  /* ── Tab panels ──────────────────────── */
+  .panel {
+    flex: 1; padding: 24px;
+    display: none; flex-direction: column;
+    gap: 20px; overflow-y: auto;
+  }
+  .panel.on { display: flex; }
+
+  /* ── Form fields ─────────────────────── */
+  .lbl {
+    font-size: 0.68rem; font-weight: 600;
+    letter-spacing: 2.5px; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 8px;
+  }
+  .num-row {
+    display: flex; align-items: center;
+    background: var(--surf);
+    border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden;
+  }
+  .nbtn {
+    width: 56px; height: 56px;
+    background: none; border: none;
+    color: var(--muted); font-size: 1.6rem; font-weight: 300;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: background 0.15s, color 0.15s;
+  }
+  .nbtn:active { background: var(--accent); color: var(--bg); }
+  .num-mid {
+    flex: 1; display: flex;
+    align-items: center; justify-content: center; gap: 6px;
+  }
+  input.num {
+    background: none; border: none; outline: none;
+    color: var(--text); font-size: 2rem; font-weight: 300;
+    width: 80px; text-align: right;
+    -moz-appearance: textfield;
+    caret-color: var(--accent);
+  }
+  input.num::-webkit-inner-spin-button,
+  input.num::-webkit-outer-spin-button { -webkit-appearance: none; }
+  .unit {
+    font-size: 0.82rem; color: var(--muted);
+    letter-spacing: 1px; min-width: 26px;
+  }
+  .hint {
+    background: var(--surf); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 16px;
+    font-size: 0.78rem; color: var(--muted); line-height: 1.7;
+  }
+
+  /* ── Buttons ─────────────────────────── */
+  .btn {
+    padding: 17px; border-radius: 14px; border: none;
+    font-size: 0.82rem; font-weight: 700;
+    letter-spacing: 2.5px; text-transform: uppercase;
+    cursor: pointer; width: 100%;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-p { background: var(--accent); color: var(--bg); }
+  .btn-p:disabled { opacity: 0.3; cursor: not-allowed; }
+  .btn-s {
+    background: var(--surf); color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  /* ── Drum Wheel ──────────────────────── */
+  .wheel-wrap {
+    display: flex; flex-direction: column;
+    align-items: center; gap: 14px;
+    flex: 1; justify-content: center;
+  }
+  .wheel-title {
+    font-size: 0.68rem; letter-spacing: 2.5px;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .wheel-box {
+    position: relative;
+    height: var(--cont-h); width: 100%; max-width: 240px;
+    overflow: hidden; border-radius: 16px;
+    background: var(--surf); border: 1px solid var(--border);
+    cursor: grab; touch-action: none; user-select: none;
+  }
+  .wheel-box:active { cursor: grabbing; }
+  .wfade-t {
+    position: absolute; top: 0; left: 0; right: 0; height: 96px;
+    background: linear-gradient(to bottom, var(--surf) 15%, transparent);
+    z-index: 2; pointer-events: none;
+  }
+  .wfade-b {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 96px;
+    background: linear-gradient(to top, var(--surf) 15%, transparent);
+    z-index: 2; pointer-events: none;
+  }
+  .wsel {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    left: 14px; right: 14px;
+    height: var(--item-h);
+    border-top: 1px solid var(--accent);
+    border-bottom: 1px solid var(--accent);
+    border-radius: 6px; z-index: 1; pointer-events: none;
+  }
+  .wlist {
+    position: absolute; width: 100%;
+    will-change: transform;
+  }
+  .wi {
+    height: var(--item-h);
+    display: flex; align-items: center; justify-content: center;
+    gap: 4px; pointer-events: none;
+  }
+  .wi-v {
+    font-size: 1.9rem; font-weight: 300; color: var(--muted);
+    transition: color 0.12s, font-size 0.12s;
+    font-variant-numeric: tabular-nums;
+  }
+  .wi-u {
+    font-size: 0.78rem; color: var(--muted);
+    transition: color 0.12s; margin-top: 8px;
+  }
+  .wi.sel .wi-v { color: var(--bright); font-size: 2.3rem; font-weight: 400; }
+  .wi.sel .wi-u { color: var(--accent); }
+
+  /* ── Modal / Timer ───────────────────── */
+  .modal {
+    display: none; position: fixed; inset: 0;
+    background: var(--bg); z-index: 200;
+    flex-direction: column; align-items: center; justify-content: center;
+    gap: 12px; padding: 40px 24px;
+  }
+  .modal.show { display: flex; }
+  .modal.alarm { animation: abg 0.55s ease-in-out infinite alternate; }
+  @keyframes abg {
+    from { background: #180808; }
+    to   { background: #3d0808; }
+  }
+  .modal-lbl {
+    font-size: 0.68rem; letter-spacing: 4px;
+    text-transform: uppercase; color: var(--muted);
+    min-height: 1.2em;
+  }
+  .modal-num {
+    font-size: clamp(5.5rem, 28vw, 8.5rem);
+    font-weight: 100; line-height: 1;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -4px;
+    transition: color 0.3s;
+  }
+  .modal-num.alarm {
+    color: #ff4040;
+    animation: tpulse 0.3s ease-in-out infinite alternate;
+  }
+  @keyframes tpulse {
+    from { transform: scale(1); filter: none; }
+    to   { transform: scale(1.05); filter: drop-shadow(0 0 24px #ff2222); }
+  }
+  .modal-sub {
+    font-size: 0.85rem; color: var(--muted);
+    text-align: center; letter-spacing: 0.5px;
+    min-height: 1.4em;
+  }
+  .modal-done {
+    font-size: 1.3rem; font-weight: 300;
+    letter-spacing: 5px; text-transform: uppercase;
+    color: var(--bright); display: none; text-align: center;
+    margin-top: 8px;
+  }
+  .modal-done.show { display: block; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="hdr">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7 5 Q8.5 3 10 5 Q11.5 3 13 5"/>
+    <path d="M4 9h16l-2.5 11H6.5L4 9z"/>
+    <path d="M18 12h2a2.5 2.5 0 010 5h-2"/>
+  </svg>
+  <h1>Café</h1>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <button class="tab-btn on" id="tbtn-cfg" onclick="goTab('cfg')">Configurar</button>
+  <button class="tab-btn" id="tbtn-brew" onclick="goTab('brew')" disabled>Moler</button>
+</div>
+
+<!-- Panel: Config -->
+<div class="panel on" id="panel-cfg">
+  <div class="hint">
+    Mide el tiempo que tarda el molinillo en hacer tu cantidad habitual de café. Estos valores son la referencia para calcular cualquier otra cantidad.
+  </div>
+
+  <div>
+    <div class="lbl">Tiempo de referencia</div>
+    <div class="num-row">
+      <button class="nBtn nBtn" onclick="step('secs',-1)">−</button>
+      <div class="num-mid">
+        <input class="num" id="inp-secs" type="number" inputmode="numeric"
+               min="1" max="999" placeholder="—" oninput="chkCfg()">
+        <span class="unit">seg</span>
+      </div>
+      <button class="nBtn" onclick="step('secs',1)">+</button>
+    </div>
+  </div>
+
+  <div>
+    <div class="lbl">Peso de referencia</div>
+    <div class="num-row">
+      <button class="nBtn" onclick="step('grams',-1)">−</button>
+      <div class="num-mid">
+        <input class="num" id="inp-grams" type="number" inputmode="numeric"
+               min="1" max="999" placeholder="—" oninput="chkCfg()">
+        <span class="unit">g</span>
+      </div>
+      <button class="nBtn" onclick="step('grams',1)">+</button>
+    </div>
+  </div>
+
+  <button class="btn btn-p" id="btn-save" onclick="saveCfg()" disabled>
+    Guardar y continuar
+  </button>
+</div>
+
+<!-- Panel: Brew -->
+<div class="panel" id="panel-brew">
+  <div class="wheel-wrap">
+    <div class="wheel-title">Café a moler</div>
+    <div class="wheel-box" id="wbox">
+      <div class="wfade-t"></div>
+      <div class="wfade-b"></div>
+      <div class="wsel"></div>
+      <div class="wlist" id="wlist"></div>
+    </div>
+  </div>
+  <button class="btn btn-p" onclick="startTimer()">Empezar</button>
+</div>
+
+<!-- Modal -->
+<div class="modal" id="modal">
+  <div class="modal-lbl" id="mlbl">parando en</div>
+  <div class="modal-num" id="mnum">0</div>
+  <div class="modal-sub" id="msub"></div>
+  <div class="modal-done" id="mdone">Listo — para el molinillo</div>
+  <button class="btn btn-s" id="mbtn" onclick="stopTimer()"
+          style="max-width:220px;margin-top:20px">Cancelar</button>
+</div>
+
+<script>
+'use strict';
+
+// ── Constants (keep ITEM_H in sync with --item-h CSS var) ──
+const ITEM_H  = 48;
+const PAD     = 2;
+const MIN_G   = 5;
+const MAX_G   = 40;
+const DEF_G   = 18;
+
+// ── State ──────────────────────────────────────────────────
+let cfg     = { secs: null, grams: null };
+let targetG = DEF_G;
+let wIdx    = DEF_G - MIN_G;
+let tID     = null;
+let bID     = null;
+let actx    = null;
+
+// ── Boot: restore saved values ─────────────────────────────
+;(function boot() {
+  try {
+    const c = JSON.parse(localStorage.getItem('cafe-cfg') || 'null');
+    if (c?.secs > 0 && c?.grams > 0) {
+      cfg = c;
+      document.getElementById('inp-secs').value  = cfg.secs;
+      document.getElementById('inp-grams').value = cfg.grams;
+      unlockBrewTab();
+    }
+    const g = +localStorage.getItem('cafe-g');
+    if (g >= MIN_G && g <= MAX_G) { targetG = g; wIdx = g - MIN_G; }
+  } catch(_) {}
+  buildWheel();
+}());
+
+// ── Config panel ───────────────────────────────────────────
+function chkCfg() {
+  const ok = +document.getElementById('inp-secs').value > 0
+          && +document.getElementById('inp-grams').value > 0;
+  document.getElementById('btn-save').disabled = !ok;
+}
+
+function step(field, d) {
+  const el = document.getElementById(field === 'secs' ? 'inp-secs' : 'inp-grams');
+  el.value = Math.max(1, (+el.value || 0) + d);
+  chkCfg();
+}
+
+function saveCfg() {
+  cfg.secs  = +document.getElementById('inp-secs').value;
+  cfg.grams = +document.getElementById('inp-grams').value;
+  localStorage.setItem('cafe-cfg', JSON.stringify(cfg));
+  unlockBrewTab();
+  goTab('brew');
+}
+
+function unlockBrewTab() {
+  document.getElementById('tbtn-brew').disabled = false;
+}
+
+// ── Tab switching ──────────────────────────────────────────
+function goTab(name) {
+  if (name === 'brew' && document.getElementById('tbtn-brew').disabled) return;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('on'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('on'));
+  document.getElementById('tbtn-' + name).classList.add('on');
+  document.getElementById('panel-' + name).classList.add('on');
+}
+
+// ── Drum Wheel ─────────────────────────────────────────────
+function buildWheel() {
+  const list = document.getElementById('wlist');
+  let h = '';
+  for (let i = 0; i < PAD; i++) h += '<div class="wi"></div>';
+  for (let g = MIN_G; g <= MAX_G; g++) {
+    h += `<div class="wi" data-g="${g}"><span class="wi-v">${g}</span><span class="wi-u">g</span></div>`;
+  }
+  for (let i = 0; i < PAD; i++) h += '<div class="wi"></div>';
+  list.innerHTML = h;
+  applyWheel(false);
+  dragWheel();
+}
+
+function applyWheel(anim) {
+  const list = document.getElementById('wlist');
+  const off  = -wIdx * ITEM_H;
+  list.style.transition = anim ? 'transform 0.22s cubic-bezier(.25,.46,.45,.94)' : 'none';
+  list.style.transform  = `translateY(${off}px)`;
+  document.querySelectorAll('#wlist .wi[data-g]').forEach((el, i) => {
+    el.classList.toggle('sel', i === wIdx);
+  });
+  targetG = MIN_G + wIdx;
+  localStorage.setItem('cafe-g', targetG);
+}
+
+function snapTo(rawOff) {
+  const max = MAX_G - MIN_G;
+  wIdx = Math.max(0, Math.min(max, Math.round(-rawOff / ITEM_H)));
+  applyWheel(true);
+}
+
+function dragWheel() {
+  const box  = document.getElementById('wbox');
+  const list = document.getElementById('wlist');
+  let drag = false, sy = 0, so = 0, co = 0, ly = 0, lt = 0, vel = 0;
+
+  const getY = e => e.touches ? e.touches[0].clientY : e.clientY;
+
+  box.addEventListener('mousedown',  down);
+  box.addEventListener('touchstart', down, { passive: false });
+  window.addEventListener('mousemove',  move);
+  window.addEventListener('touchmove',  move, { passive: false });
+  window.addEventListener('mouseup',    up);
+  window.addEventListener('touchend',   up);
+
+  function down(e) {
+    e.preventDefault(); drag = true;
+    sy = getY(e); so = -wIdx * ITEM_H;
+    co = so; vel = 0; ly = sy; lt = Date.now();
+    list.style.transition = 'none';
+  }
+  function move(e) {
+    if (!drag) return; e.preventDefault();
+    const y = getY(e), now = Date.now(), dt = now - lt;
+    if (dt > 0) vel = (y - ly) / dt;
+    ly = y; lt = now;
+    const mn = -(MAX_G - MIN_G) * ITEM_H;
+    const raw = so + (y - sy);
+    const r = raw < mn ? mn + (raw - mn) * 0.25
+            : raw > 0  ? (raw) * 0.25
+            : raw;
+    list.style.transform = `translateY(${r}px)`;
+    co = r;
+    // Live highlight
+    const li = Math.max(0, Math.min(MAX_G - MIN_G, Math.round(-r / ITEM_H)));
+    if (li !== wIdx) {
+      wIdx = li;
+      document.querySelectorAll('#wlist .wi[data-g]').forEach((el, i) => {
+        el.classList.toggle('sel', i === wIdx);
+      });
+      if (navigator.vibrate) navigator.vibrate(4);
+    }
+  }
+  function up() {
+    if (!drag) return; drag = false;
+    snapTo(co + vel * 110);
+  }
+}
+
+// ── Timer ──────────────────────────────────────────────────
+function startTimer() {
+  if (!cfg.secs || !cfg.grams) return;
+  initAudio();
+  const total = Math.round((targetG * cfg.secs) / cfg.grams);
+  runModal(total);
+}
+
+function runModal(total) {
+  let rem = total;
+  const modal = document.getElementById('modal');
+  const mnum  = document.getElementById('mnum');
+  const msub  = document.getElementById('msub');
+  const mdone = document.getElementById('mdone');
+  const mlbl  = document.getElementById('mlbl');
+  const mbtn  = document.getElementById('mbtn');
+
+  modal.className = 'modal show';
+  mnum.className  = 'modal-num';
+  mdone.className = 'modal-done';
+  mlbl.textContent = 'parando en';
+  msub.textContent = `Para ${targetG}g de café · ${total}s total`;
+  mbtn.textContent = 'Cancelar';
+
+  function tick() {
+    mnum.textContent = rem;
+
+    if (rem === 0) {
+      clearInterval(tID); tID = null;
+      stopBeep();
+      mnum.className  = 'modal-num';
+      modal.className = 'modal show';
+      mdone.className = 'modal-done show';
+      mlbl.textContent = '';
+      msub.textContent = 'Ya puedes parar el molinillo';
+      mbtn.textContent = 'Cerrar';
+      playDone();
+      return;
+    }
+
+    if (rem <= 5) {
+      mnum.className  = 'modal-num alarm';
+      modal.className = 'modal show alarm';
+      if (!bID) startBeep();
+    }
+
+    rem--;
+  }
+
+  tick();
+  tID = setInterval(tick, 1000);
+}
+
+function stopTimer() {
+  if (tID) { clearInterval(tID); tID = null; }
+  stopBeep();
+  document.getElementById('modal').className = 'modal';
+  document.getElementById('mnum').className  = 'modal-num';
+  document.getElementById('mdone').className = 'modal-done';
+  document.getElementById('mbtn').textContent = 'Cancelar';
+}
+
+// ── Audio ──────────────────────────────────────────────────
+function initAudio() {
+  if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+  if (actx.state === 'suspended') actx.resume();
+}
+
+function tone(freq, dur, vol = 0.4) {
+  if (!actx) return;
+  try {
+    const o = actx.createOscillator();
+    const g = actx.createGain();
+    o.connect(g); g.connect(actx.destination);
+    o.type = 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+    o.start(); o.stop(actx.currentTime + dur);
+  } catch(_) {}
+}
+
+function startBeep() {
+  tone(1047, 0.1, 0.5);
+  bID = setInterval(() => tone(1047, 0.1, 0.5), 380);
+}
+
+function stopBeep() {
+  if (bID) { clearInterval(bID); bID = null; }
+}
+
+function playDone() {
+  tone(523,  0.22, 0.3);
+  setTimeout(() => tone(659,  0.22, 0.3), 170);
+  setTimeout(() => tone(784,  0.35, 0.3), 340);
+  setTimeout(() => tone(1047, 0.5,  0.25), 510);
+}
+</script>
+</body>
+</html>

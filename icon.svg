@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#1a1008"/>
+  <!-- steam -->
+  <path d="M184 148 Q199 120 214 148 Q229 120 244 148"
+        fill="none" stroke="#c87941" stroke-width="20" stroke-linecap="round"/>
+  <!-- cup body (filled trapezoid) -->
+  <path d="M148 188 L172 348 L340 348 L364 188 Z"
+        fill="#2d1508"/>
+  <path d="M148 188 L172 348 L340 348 L364 188 Z"
+        fill="none" stroke="#c87941" stroke-width="20" stroke-linejoin="round"/>
+  <!-- handle -->
+  <path d="M364 224 Q422 224 422 268 Q422 312 364 312"
+        fill="none" stroke="#c87941" stroke-width="20" stroke-linecap="round"/>
+  <!-- saucer -->
+  <path d="M115 360 Q256 398 397 360"
+        fill="none" stroke="#c87941" stroke-width="20" stroke-linecap="round"/>
+</svg>
